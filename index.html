@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Интерфейс котельной</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #1e1e1e;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* Верхняя шапка */
+        header {
+            background-color: #000000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px; /* Отступ между логотипом и текстом */
+        }
+
+        .company-name {
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .logo-img {
+            height: 40px; /* размер логотипа */
+        }
+
+        .datetime {
+            text-align: center;
+        }
+
+        .current-page {
+            margin-top: 4px;
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        .settings {
+            cursor: pointer;
+            font-size: 22px;
+        }
+
+        /* Рабочий стол */
+        #desktop, .instruction-page {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* 3 столбца */
+            gap: 40px;
+            padding: 40px;
+            place-items: center;
+
+            /* Фоновая картинка */
+            background-image: url('logo/koteln.JPEG');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .icon, .instruction-icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .icon:hover, .instruction-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .icon-box, .instruction-icon-box {
+            width: 100px; /* Увеличиваем ширину */
+            height: 100px; /* Увеличиваем высоту */
+            background-color: #3a3a3a;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px; /* Увеличиваем размер эмодзи */
+            margin-bottom: 12px; /* Увеличиваем отступ между значком и текстом */
+        }
+
+        .icon span, .instruction-icon span {
+            text-align: center;
+            font-size: 16px; /* Увеличиваем размер текста */
+            max-width: 120px; /* Увеличиваем максимальную ширину текста */
+            font-weight: bold; /* Жирный шрифт */
+            text-shadow:
+                -1px -1px 0 #000,
+                1px -1px 0 #000,
+                -1px 1px 0 #000,
+                1px 1px 0 #000,
+                0px 1px 0 #000,
+                0px -1px 0 #000,
+                -1px 0px 0 #000,
+                1px 0px 0 #000; /* Тёмная обводка со всех сторон */
+            color: white; /* Основной цвет текста — белый */
+        }
+
+        /* Страницы */
+        .page {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .page h2 {
+            margin-bottom: 20px;
+        }
+
+        .page-button {
+            padding: 10px 20px;
+            background: #3a6;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            margin: 5px; /* Отступ между кнопками */
+        }
+
+        .page-button:hover {
+            background: #295;
+        }
+
+        /* PDF Viewer */
+        .pdf-viewer {
+            width: 100%;
+            height: 500px;
+            border: none;
+        }
+
+        /* Подвал */
+        footer {
+            background-color: #000000;
+            text-align: center;
+            padding: 8px;
+            font-size: 14px;
+        }
+
+        /* Окно настроек */
+        .settings-window {
+            position: absolute;
+            top: 60px;
+            right: 20px;
+            background: #444;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px black;
+            width: 250px;
+            display: none;
+        }
+
+        .settings-window h2 {
+            margin: 0 0 10px;
+            font-size: 16px;
+        }
+
+        .settings-window label {
+            display: block;
+            font-size: 14px;
+            margin: 8px 0 4px;
+        }
+
+        .settings-window input {
+            width: 100%;
+            padding: 4px;
+            border-radius: 4px;
+            border: none;
+        }
+
+        .settings-window button {
+            margin-top: 10px;
+            background: #3a6;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .settings-window button:hover {
+            background: #295;
+        }
+    </style>
+</head>
+<body>
+    <!-- Верхняя шапка -->
+    <header>
+        <div class="logo">
+            <img src="logo/logo2.png" alt="Логотип" class="logo-img">
+            <div class="company-name">АО «Спецмонтажналадка»</div>
+        </div>
+        <div class="datetime">
+            <div id="date"></div>
+            <div id="time"></div>
+            <div class="current-page" id="currentPage"></div>
+        </div>
+        <div class="settings" onclick="toggleSettings()">⚙️</div>
+    </header>
+
+    <!-- Рабочий стол -->
+    <div id="desktop">
+        <div class="icon" onclick="openPage('Проект', 'proekt')">
+            <div class="icon-box">📑</div>
+            <span>Проект</span>
+        </div>
+        <div class="icon" onclick="openInstructionsPage()">
+            <div class="icon-box">📚</div>
+            <span>Инструкции</span>
+        </div>
+        <div class="icon" onclick="openPage('Неисправности')">
+            <div class="icon-box">🚨</div>
+            <span>Неисправности</span>
+        </div>
+        <div class="icon" onclick="openPage('График ТО')">
+            <div class="icon-box">📉</div>
+            <span>График ТО</span>
+        </div>
+        <div class="icon" onclick="openPage('Возможные неисправности')">
+            <div class="icon-box">🆘</div>
+            <span>Возможные неисправности</span>
+        </div>
+    </div>
+
+    <!-- Страница инструкций -->
+    <div class="instruction-page page" id="instructionsPage" style="display: none;">
+        <div class="instruction-icon" onclick="openPageWithBackButton('Инструкция котельная', 'documen/instrukt_kotelnaya_19a2_gipsovi_2025.pdf')">
+            <div class="instruction-icon-box">📖</div>
+            <span>Инструкция котельная</span>
+        </div>
+        <div class="instruction-icon" onclick="openPageWithBackButton('Инструкция САК-КТР-121', 'documen/manualsak-ktr-121.pdf')">
+            <div class="instruction-icon-box">📋</div>
+            <span>Инструкция САК-КТР-121</span>
+        </div>
+        <div class="instruction-icon" onclick="openPageWithBackButton('Инструкция оператора', 'documen/manualWeintek.pdf')">
+            <div class="instruction-icon-box">👩‍💻</div>
+            <span>Инструкция оператора</span>
+        </div>
+        <div class="instruction-icon" onclick="openPageWithBackButton('Инструкция КТР 121.03.20', 'documen/re_ktr-121.03.20.pdf')">
+            <div class="instruction-icon-box">⚙️</div>
+            <span>Инструкция КТР 121.03.20</span>
+        </div>
+        <div class="instruction-icon" onclick="openPageWithBackButton('Инструкция КТР 121.02.41', 'documen/re_ktr-121.02.41.pdf')">
+            <div class="instruction-icon-box">🔧</div>
+            <span>Инструкция КТР 121.02.41</span>
+        </div>
+        <div class="instruction-icon" onclick="openPageWithBackButton('Инструкция КТР 121.01.10', 'documen/re_ktr-121.01.10.pdf')">
+            <div class="instruction-icon-box">📄</div>
+            <span>Инструкция КТР 121.01.10</span>
+        </div>
+        <button class="page-button" onclick="goBack()">Вернуться на рабочий стол</button>
+    </div>
+
+    <!-- Страницы -->
+    <div class="page" id="page">
+        <h2 id="pageTitle"></h2>
+        <iframe id="pdfViewer" class="pdf-viewer" style="display: none;"></iframe>
+        <button class="page-button" onclick="goBack()">Вернуться на рабочий стол</button>
+        <button class="page-button" id="backToInstructionsButton" style="display: none;" onclick="openInstructionsPage()">Вернуться к выбору инструкций</button>
+    </div>
+
+    <!-- Подвал -->
+    <footer>
+        Котельная №19а2, мощность 4 МВт, г. Новомосковск, ул. Рудничная
+    </footer>
+
+    <!-- Окно настроек -->
+    <div class="settings-window" id="settingsWindow">
+        <h2>Настройки</h2>
+        <label>Дата:</label>
+        <input type="date" id="customDate">
+        <label>Время:</label>
+        <input type="time" id="customTime" step="1">
+        <button onclick="applyCustomDateTime()">Применить</button>
+    </div>
+
+    <script>
+        let offset = 0; // смещение времени в мс
+
+        // Обновление даты и времени
+        function updateDateTime() {
+            const now = new Date(Date.now() + offset);
+            document.getElementById('date').textContent = now.toLocaleDateString('ru-RU');
+            document.getElementById('time').textContent = now.toLocaleTimeString('ru-RU');
+        }
+        setInterval(updateDateTime, 1000);
+        updateDateTime();
+
+        // Настройки
+        function toggleSettings() {
+            const win = document.getElementById('settingsWindow');
+            win.style.display = (win.style.display === 'block') ? 'none' : 'block';
+        }
+
+        function applyCustomDateTime() {
+            const dateInput = document.getElementById('customDate').value;
+            const timeInput = document.getElementById('customTime').value;
+            if (dateInput && timeInput) {
+                const customDate = new Date(dateInput + 'T' + timeInput);
+                offset = customDate.getTime() - Date.now();
+            }
+            toggleSettings();
+        }
+
+        // Открытие страницы инструкций
+        function openInstructionsPage() {
+            document.getElementById('desktop').style.display = 'none';
+            document.getElementById('instructionsPage').style.display = 'grid';
+            document.getElementById('page').style.display = 'none'; // Скрываем страницу с контентом
+            document.getElementById('currentPage').textContent = 'Вы открыли Инструкции';
+        }
+
+        // Переключение страниц с поддержкой PDF
+        function openPageWithBackButton(name, pdfPath) {
+            document.getElementById('desktop').style.display = 'none';
+            document.getElementById('instructionsPage').style.display = 'none'; // Скрываем страницу инструкций
+            document.getElementById('page').style.display = 'flex';
+            document.getElementById('pageTitle').textContent = 'Вы открыли: ' + name;
+            document.getElementById('currentPage').textContent = 'Вы открыли ' + name;
+
+            // Показываем кнопку "Вернуться к выбору инструкций"
+            document.getElementById('backToInstructionsButton').style.display = 'inline-block';
+
+            // Отображаем PDF
+            const pdfViewer = document.getElementById('pdfViewer');
+            pdfViewer.src = pdfPath;
+            pdfViewer.style.display = 'block';
+        }
+
+        // Открытие страницы без кнопки "Вернуться к выбору инструкций"
+        function openPage(name, pdfId) {
+            document.getElementById('desktop').style.display = 'none';
+            document.getElementById('instructionsPage').style.display = 'none'; // Скрываем страницу инструкций
+            document.getElementById('page').style.display = 'flex';
+            document.getElementById('pageTitle').textContent = 'Вы открыли: ' + name;
+            document.getElementById('currentPage').textContent = 'Вы открыли ' + name;
+
+            // Проверяем, нужно ли отобразить PDF
+            const pdfViewer = document.getElementById('pdfViewer');
+            if (pdfId === 'proekt') {
+                pdfViewer.src = 'documen/013-2025-АК proekt.pdf'; // Путь к PDF
+                pdfViewer.style.display = 'block';
+            } else {
+                pdfViewer.style.display = 'none';
+            }
+
+            // Скрываем кнопку "Вернуться к выбору инструкций"
+            document.getElementById('backToInstructionsButton').style.display = 'none';
+        }
+
+        function goBack() {
+            document.getElementById('desktop').style.display = 'grid';
+            document.getElementById('instructionsPage').style.display = 'none';
+            document.getElementById('page').style.display = 'none';
+            document.getElementById('currentPage').textContent = '';
+            document.getElementById('pdfViewer').style.display = 'none'; // Скрываем PDF
+            document.getElementById('backToInstructionsButton').style.display = 'none'; // Скрываем кнопку
+        }
+    </script>
+</body>
+</html>
